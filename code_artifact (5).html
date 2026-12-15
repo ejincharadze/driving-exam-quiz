@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>მართვის მოწმობა — ტექნიკური კითხვები (20 საკითხი)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- ქართული ფონტი -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Georgian', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* კაპოტის SVG ინტერაქტიული ელემენტების სტილები */
+    .hood-part {
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+    }
+    .hood-part:hover {
+      filter: brightness(1.08) drop-shadow(0 0 6px rgba(59, 130, 246, 0.65));
+    }
+    .hood-part:active {
+      transform: scale(0.98);
+    }
+
+    /* სწორი და არასწორი მონიშვნის ანიმაციები სქემაზე */
+    @keyframes pulseGreen {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(34, 197, 94, 0.95)); }
+      50% { filter: drop-shadow(0 0 18px rgba(34, 197, 94, 1)); }
+    }
+    @keyframes pulseRed {
+      0%, 100% { filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.95)); }
+      50% { filter: drop-shadow(0 0 16px rgba(239, 68, 68, 1)); }
+    }
+    .part-correct {
+      animation: pulseGreen 1.2s infinite;
+    }
+    .part-wrong {
+      animation: pulseRed 0.6s 2;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ზედა პანელი -->
+  <header class="bg-slate-900 text-white shadow-md sticky top-0 z-20">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHome()">
+        <div class="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center font-extrabold text-lg shadow">
+          🚗
+        </div>
+        <div>
+          <h1 class="font-bold text-sm sm:text-base leading-tight">ტექნიკური კითხვები</h1>
+          <p class="text-[11px] text-slate-300">ქალაქის პრაქტიკული გამოცდა</p>
+        </div>
+      </div>
+
+      <button
+        id="homeBtn"
+        onclick="goHome()"
+        class="hidden text-xs sm:text-sm bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 px-3 py-2 rounded-xl border border-slate-700 transition font-medium"
+      >
+        მთავარი მენიუ
+      </button>
+    </div>
+  </header>
+
+  <!-- მთავარი კონტეინერი -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-5 sm:py-7 flex flex-col">
+
+    <!-- 1. საწყისი ეკრანი (რეჟიმის არჩევა) -->
+    <section id="startScreen" class="space-y-5 my-auto">
+      <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-3">
+          <span>ოფიციალური 20 საკითხი</span>
+        </div>
+        <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
+          მოემზადე გამოცდის ტექნიკური ნაწილისთვის
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 leading-relaxed">
+          აირჩიე სავარჯიშო რეჟიმი. თეორიულ კითხვებზე გექნება <strong>4 სავარაუდო პასუხი</strong>, ხოლო კაპოტის კითხვებზე — <strong>ძრავის განყოფილების სქემა</strong>, სადაც თითის დაჭერით უნდა აჩვენო საჭირო დეტალი.
+        </p>
+
+        <!-- რეჟიმების ღილაკები -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">
+          <button
+            type="button"
+            onclick="startQuiz('exam')"
+            class="text-left p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 text-white shadow-md hover:brightness-105 active:scale-[0.99] transition flex flex-col justify-between"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider bg-white/20 px-2.5 py-0.5 rounded-full">რეკომენდებული</span>
+              <span class="text-xl">🎯</span>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg">საგამოცდო სიმულაცია</div>
+              <div class="text-xs text-blue-100 mt-1">2 შემთხვევითი კითხვა (1 წერითი + 1 კაპოტის/ჩვენების)</div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onclick="startQuiz('all')"
+            class="text-left p-4 rounded-2xl bg-slate-50 hover:bg-blue-50/60 border-2 border-slate-200 hover:border-blue-400 active:scale-[0.99] transition flex flex-col justify-between"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500">სრული კურსი</span>
+              <span class="text-xl">📚</span>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg text-slate-900">ყველა 20 კითხვა</div>
+              <div class="text-xs text-slate-500 mt-1">1-დან 20-ის ჩათვლით მიყოლებით</div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onclick="startQuiz('mcq')"
+            class="text-left p-4 rounded-2xl bg-slate-50 hover:bg-blue-50/60 border-2 border-slate-200 hover:border-blue-400 active:scale-[0.99] transition flex flex-col justify-between"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500">წერითი პასუხები</span>
+              <span class="text-xl">✍️</span>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg text-slate-900">წერითი კითხვები (14)</div>
+              <div class="text-xs text-slate-500 mt-1">კითხვები №1, №3–15 (აკრეფა და შემოწმება)</div>
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onclick="startQuiz('hood')"
+            class="text-left p-4 rounded-2xl bg-slate-50 hover:bg-blue-50/60 border-2 border-slate-200 hover:border-blue-400 active:scale-[0.99] transition flex flex-col justify-between"
+          >
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-slate-500">კაპოტი და ჩვენება</span>
+              <span class="text-xl">🔧</span>
+            </div>
+            <div>
+              <div class="font-bold text-base sm:text-lg text-slate-900">კაპოტი, სითხეები და სიგნალი (6)</div>
+              <div class="text-xs text-slate-500 mt-1">კითხვები №2 და №16–20 (სქემა და ჩვენება)</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- დაგროვილი არასწორი პასუხების სწრაფი განყოფილება -->
+        <div id="mistakesShortcutBox" class="hidden mt-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm text-rose-900 font-semibold">
+            ❌ არასწორი / დასახვეწი პასუხები: <span id="homeMistakesCount">0</span>
+          </div>
+          <button
+            type="button"
+            onclick="openMistakesFromHome()"
+            class="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold transition"
+          >
+            არასწორების ნახვა
+          </button>
+        </div>
+
+        <!-- არასავალდებულო Gemini API გასაღების ველი (ინახება localStorage-ში) -->
+        <div class="mt-5 pt-4 border-t border-slate-100">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <label for="geminiApiKeyInput" class="text-xs font-bold text-slate-700">
+              🤖 Gemini API გასაღები (არასავალდებულო — AI შეფასებისთვის)
+            </label>
+            <span id="apiKeyStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+              უფასო ლოკალური რეჟიმი
+            </span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="geminiApiKeyInput"
+              type="password"
+              placeholder="ჩასვი Gemini API Key (თუ ცარიელია, იმუშავებს ავტომატური შემოწმება)"
+              class="flex-1 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 transition"
+            />
+            <button
+              type="button"
+              onclick="saveApiKey()"
+              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition shrink-0"
+            >
+              შენახვა
+            </button>
+            <button
+              type="button"
+              onclick="clearApiKey()"
+              class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition shrink-0"
+            >
+              გასუფთავება
+            </button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-1.5">
+            გასაღები ინახება მხოლოდ შენს ბრაუზერში (<code class="text-slate-700">localStorage</code>). უგასაღებოდაც საიტი სრულად უფასოდ და მომენტალურად ამოწმებს პასუხს.
+          </p>
+        </div>
+      </div>
+
+      <!-- მინი-მინიშნება კაპოტის ფერებზე -->
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 flex gap-3 items-start">
+        <span class="text-lg leading-none">💡</span>
+        <div>
+          <strong>სწრაფი მინიშნება გამოცდისთვის:</strong> კაპოტის ახდისას ორიენტირდი ხუფების ფერებითა და ნიშნებით —
+          <strong>ყვითელი/ნარინჯისფერი რგოლი</strong> ზეთის ცეცია, <strong>ლურჯი ხუფი</strong> მინამრეცხი,
+          <strong>თერმომეტრიანი მრგვალი ავზი</strong> გაგრილების სითხე, ხოლო <strong>ძახილის ნიშნიანი `(!)` ხუფი</strong> — სამუხრუჭე სითხე.
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ქვიზის ეკრანი -->
+    <section id="quizScreen" class="hidden flex-1 flex flex-col space-y-4">
+      <!-- პროგრესის ზოლი -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-semibold text-slate-600 mb-2">
+          <span id="progressText">კითხვა 1 / 20</span>
+          <span class="text-emerald-600 bg-emerald-50 px-2.5 py-0.5 rounded-full">
+            სწორია: <span id="scoreText">0</span>
+          </span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-blue-600 rounded-full transition-all duration-300" style="width: 5%;"></div>
+        </div>
+      </div>
+
+      <!-- კითხვის ბარათი -->
+      <div class="bg-white rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/80 flex-1 flex flex-col">
+        <div class="flex items-center gap-2 mb-2.5">
+          <span id="questionBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700">
+            საკითხი №1
+          </span>
+          <span id="questionTypeBadge" class="text-xs font-medium px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">
+            ტესტი
+          </span>
+        </div>
+
+        <h3 id="questionTitle" class="text-base sm:text-xl font-bold text-slate-900 leading-snug mb-4">
+          კითხვის ტექსტი...
+        </h3>
+
+        <!-- ვარიანტი A: წერითი პასუხის ველი (კითხვები №1–15) -->
+        <div id="textAnswerContainer" class="hidden space-y-3">
+          <label for="userAnswerInput" class="block text-xs sm:text-sm font-semibold text-slate-700">
+            ჩაწერე შენი პასუხი (შეგიძლია შენი სიტყვებით, მთავარია აზრი და დეტალები):
+          </label>
+          <textarea
+            id="userAnswerInput"
+            rows="4"
+            placeholder="აკრიფე პასუხი აქ..."
+            class="w-full p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-slate-50/70 focus:bg-white focus:border-blue-500 focus:outline-none text-sm sm:text-base text-slate-800 leading-relaxed transition resize-y"
+          ></textarea>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="checkerModeHint" class="text-xs text-slate-500">
+              შემოწმება: ლოკალური ჭკვიანური ანალიზი
+            </span>
+            <button
+              id="checkAnswerBtn"
+              type="button"
+              onclick="checkTypedAnswer()"
+              class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold text-sm sm:text-base shadow transition"
+            >
+              შემოწმება
+            </button>
+          </div>
+        </div>
+
+        <!-- ვარიანტი B: კაპოტის ინტერაქტიული სქემა (SVG) და ხმოვანი სიგნალის ჩვენება -->
+        <div id="hoodContainer" class="hidden flex-col items-center w-full">
+          <div id="hornDemoBox" class="hidden w-full bg-slate-50 border-2 border-slate-200 rounded-2xl p-4 sm:p-5 text-center space-y-3 mb-3">
+            <p class="text-sm sm:text-base font-semibold text-slate-800">
+              აჩვენე საგამოცდო ავტომობილში ხმოვანი სიგნალის ჩართვა (დააჭირე საჭის სიგნალის ღილაკს):
+            </p>
+            <button
+              type="button"
+              onclick="handleHornDemo()"
+              class="mx-auto px-6 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold shadow-md flex items-center gap-3 transition"
+            >
+              <span class="text-2xl">📢</span>
+              <span>ხმოვანი სიგნალის ღილაკი (საჭის ცენტრი)</span>
+            </button>
+          </div>
+
+          <div id="hoodDiagramWrapper" class="w-full flex flex-col items-center">
+            <p id="hoodInstructionText" class="text-xs sm:text-sm text-slate-500 mb-3 text-center">
+              👆 დააჭირე შესაბამის ელემენტს ძრავის განყოფილების სქემაზე:
+            </p>
+
+            <div class="w-full max-w-xl bg-slate-900 rounded-2xl p-2.5 sm:p-4 border-2 border-slate-700 shadow-inner">
+              <!-- ძრავის განყოფილების (კაპოტის) სქემა (მინიშნებითი წარწერების გარეშე) -->
+              <svg id="hoodSvg" viewBox="0 0 600 380" class="w-full h-auto rounded-xl select-none bg-slate-800">
+                <!-- კაპოტის ჩარჩო და შიდა ფონი -->
+                <rect x="10" y="10" width="580" height="360" rx="22" fill="#1e293b" stroke="#475569" stroke-width="3" />
+                <!-- საქარე მინის ზედა ზონა -->
+                <rect x="25" y="18" width="550" height="24" rx="8" fill="#0f172a" />
+                <text x="300" y="34" text-anchor="middle" fill="#64748b" font-size="11" font-weight="bold">
+                  საქარე მინის მხარე
+                </text>
+
+                <!-- რადიატორის ვენტილატორი (ქვედა მხარეს) -->
+                <g id="part-fan" class="hood-part" onclick="handleHoodClick('fan')">
+                  <rect x="170" y="302" width="260" height="52" rx="10" fill="#334155" stroke="#64748b" stroke-width="2" />
+                  <circle cx="245" cy="328" r="18" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 4" />
+                  <circle cx="355" cy="328" r="18" fill="none" stroke="#94a3b8" stroke-width="2.5" stroke-dasharray="6 4" />
+                </g>
+
+                <!-- ძრავის ბლოკი (ცენტრში) -->
+                <g id="part-engine">
+                  <rect x="185" y="110" width="230" height="155" rx="14" fill="#334155" stroke="#64748b" stroke-width="2.5" />
+                  <line x1="210" y1="150" x2="390" y2="150" stroke="#475569" stroke-width="2.5" />
+                  <line x1="210" y1="172" x2="390" y2="172" stroke="#475569" stroke-width="2.5" />
+                  <line x1="210" y1="194" x2="390" y2="194" stroke="#475569" stroke-width="2.5" />
+                </g>
+
+                <!-- ზეთის ჩასასხმელი ხუფი -->
+                <g id="part-oilcap" class="hood-part" onclick="handleHoodClick('oilcap')">
+                  <circle cx="355" cy="228" r="24" fill="#475569" stroke="#cbd5e1" stroke-width="2.5" />
+                  <circle cx="355" cy="228" r="13" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+                </g>
+
+                <!-- ზეთის დონის შესამოწმებელი ცეცი (შუპი) -->
+                <g id="part-dipstick" class="hood-part" onclick="handleHoodClick('dipstick')">
+                  <rect x="220" y="220" width="52" height="22" rx="6" fill="#475569" stroke="#94a3b8" stroke-width="1.5" />
+                  <circle cx="246" cy="231" r="12" fill="#facc15" stroke="#ca8a04" stroke-width="3" />
+                  <circle cx="246" cy="231" r="5" fill="#1e293b" />
+                </g>
+
+                <!-- გამაგრილებელი სითხის რეზერვუარი -->
+                <g id="part-coolant" class="hood-part" onclick="handleHoodClick('coolant')">
+                  <circle cx="105" cy="245" r="42" fill="#fce7f3" fill-opacity="0.22" stroke="#f472b6" stroke-width="3" />
+                  <circle cx="105" cy="245" r="24" fill="#334155" stroke="#f9a8d4" stroke-width="2" />
+                  <line x1="105" y1="234" x2="105" y2="251" stroke="#fbcfe8" stroke-width="2.5" stroke-linecap="round" />
+                  <circle cx="105" cy="253" r="4" fill="#f472b6" />
+                </g>
+
+                <!-- მინამრეცხის რეზერვუარი -->
+                <g id="part-washer" class="hood-part" onclick="handleHoodClick('washer')">
+                  <rect x="52" y="72" width="95" height="72" rx="14" fill="#1d4ed8" fill-opacity="0.35" stroke="#60a5fa" stroke-width="3" />
+                  <circle cx="100" cy="108" r="22" fill="#2563eb" stroke="#93c5fd" stroke-width="2.5" />
+                  <path d="M90 115 Q100 102 110 115" fill="none" stroke="#eff6ff" stroke-width="2.5" stroke-linecap="round" />
+                  <path d="M95 100 L93 94 M100 98 L100 92 M105 100 L107 94" stroke="#bae6fd" stroke-width="2" stroke-linecap="round" />
+                </g>
+
+                <!-- სამუხრუჭე სითხის რეზერვუარი -->
+                <g id="part-brake" class="hood-part" onclick="handleHoodClick('brake')">
+                  <rect x="445" y="64" width="102" height="66" rx="12" fill="#334155" stroke="#fb923c" stroke-width="3" />
+                  <circle cx="496" cy="97" r="21" fill="#475569" stroke="#fdba74" stroke-width="2" />
+                  <circle cx="496" cy="97" r="13" fill="none" stroke="#fed7aa" stroke-width="2" />
+                  <line x1="496" y1="90" x2="496" y2="99" stroke="#fed7aa" stroke-width="2.3" stroke-linecap="round" />
+                  <circle cx="496" cy="103.5" r="1.6" fill="#fed7aa" />
+                </g>
+
+                <!-- აკუმულატორი -->
+                <g id="part-battery" class="hood-part" onclick="handleHoodClick('battery')">
+                  <rect x="442" y="185" width="108" height="84" rx="12" fill="#27272a" stroke="#a1a1aa" stroke-width="2.5" />
+                  <rect x="458" y="175" width="20" height="10" rx="2" fill="#ef4444" />
+                  <text x="468" y="171" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="bold">+</text>
+                  <rect x="514" y="175" width="20" height="10" rx="2" fill="#3b82f6" />
+                  <text x="524" y="171" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="bold">-</text>
+                </g>
+
+                <!-- ჰაერის ფილტრის ყუთი -->
+                <g id="part-airfilter" class="hood-part" onclick="handleHoodClick('airfilter')">
+                  <rect x="442" y="285" width="108" height="58" rx="12" fill="#3f3f46" stroke="#71717a" stroke-width="2" />
+                </g>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- უკუკავშირის ბლოკი (სწორი/არასწორი + რჩევა რა აკლია) -->
+        <div id="feedbackBox" class="hidden mt-5 rounded-2xl p-4 sm:p-5 border-2">
+          <div id="feedbackHeader" class="font-extrabold text-base sm:text-lg mb-1.5 flex items-center gap-2"></div>
+          <p id="feedbackText" class="text-xs sm:text-sm leading-relaxed text-slate-700"></p>
+
+          <!-- ბლოკი: რჩევა — რა აკლია პასუხს -->
+          <div id="missingAdviceBox" class="hidden mt-3.5 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-950">
+            <div class="text-xs sm:text-sm font-extrabold mb-1 flex items-center gap-1.5">
+              <span>🧩 რჩევა — რა აკლია / რა დააზუსტო:</span>
+            </div>
+            <ul id="missingAdviceList" class="list-disc list-inside text-xs sm:text-sm space-y-1"></ul>
+          </div>
+
+          <!-- ოფიციალური პასუხის სანახავი ბლოკი წერითი კითხვებისთვის -->
+          <div id="officialAnswerBox" class="hidden mt-3.5 p-3.5 rounded-xl bg-white/80 border border-slate-200 text-xs sm:text-sm text-slate-700">
+            <div class="font-bold text-slate-900 mb-1">📖 ოფიციალური სტანდარტული პასუხი:</div>
+            <div id="officialAnswerText" class="leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- შემდეგი კითხვის ღილაკი -->
+        <div class="mt-6 pt-3 border-t border-slate-100 flex justify-end">
+          <button
+            id="nextBtn"
+            type="button"
+            onclick="nextQuestion()"
+            class="hidden w-full sm:w-auto px-6 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white font-bold text-sm sm:text-base shadow transition"
+          >
+            შემდეგი კითხვა →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. შედეგების ეკრანი -->
+    <section id="resultScreen" class="hidden my-auto space-y-4">
+      <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-sm border border-slate-200/80 text-center space-y-4">
+        <div id="resultEmoji" class="text-5xl">🎉</div>
+        <h2 class="text-2xl font-extrabold text-slate-900">სავარჯიშო დასრულდა!</h2>
+        <p id="resultMessage" class="text-sm sm:text-base text-slate-600 max-w-md mx-auto"></p>
+
+        <div class="bg-slate-50 rounded-2xl p-4 max-w-xs mx-auto border border-slate-200">
+          <div class="text-xs font-semibold text-slate-500 uppercase">შენი შედეგი</div>
+          <div id="finalScoreText" class="text-3xl font-extrabold text-blue-600 mt-1">0 / 0</div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-3">
+          <button
+            type="button"
+            onclick="startQuiz(currentMode)"
+            class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm sm:text-base shadow transition"
+          >
+            თავიდან გავლა
+          </button>
+          <button
+            type="button"
+            onclick="goHome()"
+            class="px-6 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm sm:text-base transition"
+          >
+            მთავარ მენიუში დაბრუნება
+          </button>
+        </div>
+      </div>
+
+      <!-- არასწორი / დასახვეწი პასუხების განყოფილება -->
+      <div id="wrongAnswersSection" class="hidden bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-rose-200">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <h3 class="text-base sm:text-lg font-extrabold text-rose-800">
+            ❌ არასწორი / დასახვეწი პასუხები (<span id="wrongAnswersCount">0</span>)
+          </h3>
+          <button
+            type="button"
+            onclick="clearWrongAnswersLog()"
+            class="text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 transition"
+          >
+            სიის გასუფთავება
+          </button>
+        </div>
+        <div id="wrongAnswersList" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // Gemini API გასაღების შენახვის გასაღები localStorage-ში
+    const API_KEY_STORAGE_KEY = 'driving_exam_gemini_api_key_v1';
+
+    // 20-ვე ოფიციალური ტექნიკური კითხვა
+    const ALL_QUESTIONS = [
+      {
+        id: 1,
+        type: 'text',
+        question: '1. განმარტოს, როგორ მოწმდება ძრავში ზეთის აუცილებელი დონის არსებობა',
+        officialAnswer: 'ჰორიზონტალურ სიბრტყეზე გამორთული ძრავით მდგომი ავტომობილის ძრავიდან ამოღებული უნდა იქნეს ზეთის დონის შესამოწმებელი ცეცი, რომელიც გაწმენდის შემდეგ კვლავ თავსდება მის ბუდეში და განმეორებით ამოღების შემდეგ მასზე მოწმდება ზეთის კვალი, რომლის ზედა ზღვარი უნდა იყოს ცეცზე აღნიშნული მაქსიმუმისა და მინიმუმის ნიშნულებს შორის.',
+        keyConcepts: [
+          {
+            label: 'ჰორიზონტალური (სწორი) ზედაპირი და გამორთული ძრავა',
+            keywords: ['ჰორიზონტალ', 'სწორ', 'ვაკე', 'გამორთ', 'ძრავ'],
+            advice: 'მიუთითე, რომ მანქანა დგას ჰორიზონტალურ (სწორ) ზედაპირზე და ძრავა გამორთულია.'
+          },
+          {
+            label: 'ცეცის (შუპის) ამოღება, გაწმენდა, ჩაბრუნება და ხელახლა ამოღება',
+            keywords: ['ცეც', 'შუპ', 'ამოღ', 'გაწმენდ', 'გასუფთავ', 'ჩად', 'ჩაბრუნ', 'ბუდ'],
+            advice: 'ახსენე ზეთის ცეცის (შუპის) ამოღება, გაწმენდა, ბუდეში ჩაბრუნება და ხელახლა ამოღება.'
+          },
+          {
+            label: 'ზეთის კვალი მინიმუმისა და მაქსიმუმის ნიშნულებს შორის',
+            keywords: ['მინიმუმ', 'მაქსიმუმ', 'min', 'max', 'შორის', 'კვალ', 'ნიშნულ'],
+            advice: 'დაამატე, რომ ზეთის კვალი ცეცზე მინიმუმისა და მაქსიმუმის ნიშნულებს შორის უნდა იყოს.'
+          }
+        ]
+      },
+      {
+        id: 2,
+        type: 'hood',
+        targetPart: 'brake',
+        question: '2. განმარტოს, როგორ მოწმდება რეზერვუარში სამუხრუჭო სითხის აუცილებელი დონის არსებობა (კაპოტზე)',
+        explanation: 'სწორია! ეს არის სამუხრუჭე სითხის რეზერვუარი (ხუფზე წრეში ჩასმული ძახილის ნიშნით „!“). მისი დონე მოწმდება უშუალოდ რეზერვუარზე არსებული დასაშვები მაქსიმალური (MAX) და მინიმალური (MIN) დონეების ნიშნულებს შორის — სითხის დონე ამ ნიშნულებს შორის უნდა იყოს.'
+      },
+      {
+        id: 3,
+        type: 'text',
+        question: '3. განმარტოს, როგორ მოწმდება მუშა მუხრუჭის გამართულობა',
+        officialAnswer: 'ძრავის ჩართვამდე მუხრუჭის სატერფულზე რამდენჯერმე დაწოლის შემდეგ, სატერფულზე მუდმივ რეჟიმში ერთ დონეზე ზემოქმედებისას (სატერფულზე დაჭერილი ფეხის გაჩერებით) უნდა ჩაირთოს ძრავა. ძრავის ჩართვამ უნდა გამოიწვიოს სატერფულის გარკვეულ დონემდე (არა ბოლომდე) თავისუფლად დაშვება, რის შემდეგ, სატერფულზე არ უნდა შეიგრძნობოდეს ზედმეტი სირბილე. ამასთან, მოძრაობის პირობებში დამუხრუჭებისას სატრანსპორტო საშუალებას არ უნდა „ქაჩავდეს“ გვერდზე.',
+        keyConcepts: [
+          {
+            label: 'სატერფულზე (პედალზე) დაჭერა და ძრავის ჩართვა',
+            keywords: ['სატერფულ', 'პედალ', 'მუხრუჭ', 'ძრავ', 'ჩართ', 'დაქოქ', 'ფეხ'],
+            advice: 'ახსენე მუხრუჭის სატერფულზე დაწოლა და ძრავის ჩართვა.'
+          },
+          {
+            label: 'სატერფული ჩადის გარკვეულ დონემდე (არა ბოლომდე) და არ არის ზედმეტად რბილი',
+            keywords: ['ბოლომდე', 'არა ბოლომდე', 'დაშვ', 'ჩასვ', 'სირბილ', 'რბილ', 'დონ'],
+            advice: 'მიუთითე, რომ ძრავის ჩართვისას სატერფული ოდნავ/გარკვეულ დონემდე (არა ბოლომდე) უნდა დაეშვას და ზედმეტი სირბილე არ იგრძნობოდეს.'
+          },
+          {
+            label: 'დამუხრუჭებისას მანქანას გვერდზე არ „ქაჩავს“',
+            keywords: ['გვერდ', 'ქაჩ', 'წაღ', 'დამუხრუჭ', 'მოძრაობ'],
+            advice: 'დაამატე, რომ მოძრაობისას დამუხრუჭებისას ავტომობილს გვერდზე არ უნდა „ქაჩავდეს“.'
+          }
+        ]
+      },
+      {
+        id: 4,
+        type: 'text',
+        question: '4. განმარტოს, როგორ მოწმდება სადგომი (ხელის) მუხრუჭის გამართულობა',
+        officialAnswer: 'სწორ (ჰორიზონტალურ) ზედაპირზე, ნეიტრალურში მყოფი და ბოლომდე ამოწეული ხელის მუხრუჭის მქონე ავტომობილი სხვა პირის მიერ ხელით მიწოლით ადგილიდან არ უნდა დაიძრას.',
+        keyConcepts: [
+          {
+            label: 'ჰორიზონტალური (სწორი) ზედაპირი',
+            keywords: ['ჰორიზონტალ', 'სწორ', 'ვაკე', 'სიბრტყ', 'ზედაპირ'],
+            advice: 'მიუთითე, რომ შემოწმება ხდება სწორ (ჰორიზონტალურ) ზედაპირზე.'
+          },
+          {
+            label: 'ნეიტრალური მდგომარეობა / გამორთული ტრანსმისია',
+            keywords: ['ნეიტრალ', 'სიჩქარ', 'ტრანსმის', 'გამორთ', 'გათიშ'],
+            advice: 'აღნიშნე, რომ ავტომობილი ნეიტრალურშია (სიჩქარიდან გამორთულია).'
+          },
+          {
+            label: 'ბოლომდე ამოწეული/ჩართული ხელის მუხრუჭი',
+            keywords: ['ხელის მუხრუჭ', 'სადგომ', 'რუჩნ', 'ბოლომდე', 'ამოწე', 'ჩართ'],
+            advice: 'ახსენე ბოლომდე ამოწეული/ჩართული სადგომი (ხელის) მუხრუჭი.'
+          },
+          {
+            label: 'ხელით მიწოლით (სხვა პირის მიერ) ადგილიდან არ იძვრის/გორდება',
+            keywords: ['ხელ', 'მიწოლ', 'დაიძრ', 'იძვრ', 'გაგორ', 'გორდ', 'პირ'],
+            advice: 'დაამატე, რომ სხვა პირის მიერ ხელით მიწოლით ავტომობილი ადგილიდან არ უნდა დაიძრას/გაგორდეს.'
+          }
+        ]
+      },
+      {
+        id: 5,
+        type: 'text',
+        question: '5. განმარტოს, სად მოიძიება ინფორმაცია საბურავებში რეკომენდებული ჰაერის წნევის შესახებ',
+        officialAnswer: 'ინფორმაციის მოძიება შესაძლებელია შესაბამისი სატრანსპორტო საშუალების ტექნიკური მომსახურების ინსტრუქციაში ან სატრანსპორტო საშუალების ძარაზე ქარხანა-დამამზადებლის მიერ დამაგრებულ სათანადო ფირნიშზე.',
+        keyConcepts: [
+          {
+            label: 'ტექნიკური მომსახურების / ექსპლუატაციის ინსტრუქცია',
+            keywords: ['ინსტრუქც', 'ტექნიკურ', 'მომსახურ', 'ექსპლუატაც'],
+            advice: 'ახსენე სატრანსპორტო საშუალების ტექნიკური მომსახურების/ექსპლუატაციის ინსტრუქცია.'
+          },
+          {
+            label: 'ძარაზე დამაგრებული ქარხნული ფირნიში',
+            keywords: ['ფირნიშ', 'ძარ', 'ქარხ', 'დამაგრ', 'კარ', 'ავზ'],
+            advice: 'მიუთითე ძარაზე ქარხანა-დამამზადებლის მიერ დამაგრებულ ფირნიშზე.'
+          }
+        ]
+      },
+      {
+        id: 6,
+        type: 'text',
+        question: '6. განმარტოს, როგორ მოწმდება უსაფრთხო მოძრაობისათვის საბურავების საერთო მდგომარეობა',
+        officialAnswer: 'ვიზუალურად უნდა დათვალიერდეს საბურავები, რომლებიც უნდა შეესაბამებოდეს მოცემული სატრანსპორტო საშუალების კონსტრუქციით განსაზღვრულს და მათზე არ უნდა აღინიშნებოდეს ჰაერის წნევის ნაკლებობის, პროტექტორის საბურავისაგან განშრევების, სხვა ნებისმიერი სახის მექანიკური დაზიანების და საბურავის დასაშვებზე მეტი ცვეთის ნიშნები. ცვეთის ინდიკატორის არარსებობის შემთხვევაში, საბურავის ექსპლუატაციისათვის უვარგისობაზე მიუთითებს, თუ პროტექტორის ნახატის სიმაღლე 1,6 მმ-ზე ნაკლებია.',
+        keyConcepts: [
+          {
+            label: 'ვიზუალური დათვალიერება და კონსტრუქციასთან შესაბამისობა',
+            keywords: ['ვიზუალ', 'დათვალიერ', 'საბურავ', 'კონსტრუქც'],
+            advice: 'მიუთითე საბურავების ვიზუალურ დათვალიერებაზე და კონსტრუქციასთან შესაბამისობაზე.'
+          },
+          {
+            label: 'დაზიანების, განშრევების, წნევის ნაკლებობისა და ზედმეტი ცვეთის არარსებობა',
+            keywords: ['დაზიან', 'განშრევ', 'ცვეთ', 'წნევ', 'ნაკლებ'],
+            advice: 'ახსენე, რომ არ უნდა იყოს წნევის ნაკლებობა, განშრევება, მექანიკური დაზიანება და დასაშვებზე მეტი ცვეთა.'
+          },
+          {
+            label: 'პროტექტორის ნახატის სიმაღლე — არანაკლებ 1,6 მმ',
+            keywords: ['1,6', '1.6', 'მმ', 'პროტექტორ', 'სიმაღლ', 'ინდიკატორ'],
+            advice: 'დაამატე, რომ ცვეთის ინდიკატორის არარსებობისას პროტექტორის ნახატის სიმაღლე 1,6 მმ-ზე ნაკლები არ უნდა იყოს.'
+          }
+        ]
+      },
+      {
+        id: 7,
+        type: 'text',
+        question: '7. განმარტოს, როგორ მოწმდება დამუხრუჭების სიგნალების გამართულობა',
+        officialAnswer: 'დამუხრუჭების სიგნალები (ძირითადი და დამატებითი) უნდა ირთვებოდეს მუხრუჭის სატერფულზე ზემოქმედებისას და მუშაობდეს მუდმივ რეჟიმში.',
+        keyConcepts: [
+          {
+            label: 'მუხრუჭის სატერფულზე (პედალზე) დაჭერისას ჩართვა',
+            keywords: ['სატერფულ', 'პედალ', 'მუხრუჭ', 'დაჭერ', 'ზემოქმედ', 'ჩართ', 'ინთ'],
+            advice: 'მიუთითე, რომ სიგნალები ირთვება მუხრუჭის სატერფულზე ზემოქმედებისას.'
+          },
+          {
+            label: 'მუდმივ რეჟიმში მუშაობა (ძირითადი და დამატებითი)',
+            keywords: ['მუდმივ', 'რეჟიმ', 'უწყვეტ', 'ძირითად', 'დამატებით', 'სტოპ'],
+            advice: 'დაამატე, რომ ძირითადი და დამატებითი სიგნალები მუდმივ რეჟიმში უნდა მუშაობდეს.'
+          }
+        ]
+      },
+      {
+        id: 8,
+        type: 'text',
+        question: '8. განმარტოს, როგორ მოწმდება საჭის გამაძლიერებლის გამართულობა',
+        officialAnswer: 'სატრანსპორტო საშუალების ძრავის ჩართვის შემდეგ, საგრძნობლად უნდა შემცირდეს საჭის თვლის მობრუნებისათვის საჭირო ძალა, ხოლო მართვადი თვლების სწორხაზოვანი მიმარულებით მოძრაობის მდგომარეობაში მოყვანის შემდეგ, საჭის თვალი თვითნებურად არ უნდა მობრუნდეს. საჭის თვლის მაბრუნი ძალის ცვლილება მოხვევის კუთხის მთელ დიაპაზონში უნდა იყოს მდორე და არ უნდა საჭიროებდეს განსაკუთრებულ ძალისხმევას და საჭის თვლის შემობრუნება უნდა ხორციელდებოდეს ბიძგების, ვიბრაციისა და ხმაურის გარეშე.',
+        keyConcepts: [
+          {
+            label: 'ძრავის ჩართვისას საჭის მობრუნების ძალის შემცირება / სიმსუბუქე',
+            keywords: ['ძრავ', 'ჩართ', 'დაქოქ', 'შემცირ', 'მსუბუქ', 'ძალ', 'საჭ'],
+            advice: 'აღნიშნე, რომ ძრავის ჩართვის შემდეგ საჭის მობრუნებისთვის საჭირო ძალა საგრძნობლად უნდა შემცირდეს.'
+          },
+          {
+            label: 'მდორე ბრუნვა ბიძგების, ვიბრაციისა და ხმაურის გარეშე',
+            keywords: ['მდორ', 'ბიძგ', 'ვიბრაცი', 'ხმაურ', 'გარეშ'],
+            advice: 'მიუთითე, რომ ბრუნვა უნდა იყოს მდორე და ბიძგების, ვიბრაციისა და ხმაურის გარეშე.'
+          },
+          {
+            label: 'სწორხაზოვან მდგომარეობაში თვითნებურად არ მობრუნდეს',
+            keywords: ['სწორ', 'თვითნებურ', 'მობრუნ', 'მიმართულ'],
+            advice: 'დაამატე, რომ სწორხაზოვანი მოძრაობის მდგომარეობაში საჭე თვითნებურად არ უნდა მობრუნდეს.'
+          }
+        ]
+      },
+      {
+        id: 9,
+        type: 'text',
+        question: '9. განმარტოს, როგორ მოწმდება ძრავის გაგრილების სისტემაში გამაგრილებელი სითხის აუცილებელი დონის არსებობა',
+        officialAnswer: 'გამორთული, ცივი ძრავის გაგრილების სისტემაში გამაგრილებელი სითხის დასაშვები მაქსიმალური და მინიმალური დონეების ნიშნულების მქონე რეზერვუარში გამაგრილებელი სითხის დონე უნდა იყოს აღნიშნულ ნიშნულებს შორის.',
+        keyConcepts: [
+          {
+            label: 'გამორთული და ცივი ძრავა',
+            keywords: ['გამორთულ', 'ცივ', 'ძრავ', 'გაგრილებ'],
+            advice: 'აუცილებლად მიუთითე, რომ შემოწმება ხდება გამორთულ და ცივ ძრავზე.'
+          },
+          {
+            label: 'დონე მინიმუმსა და მაქსიმუმს შორის რეზერვუარში',
+            keywords: ['მინიმუმ', 'მაქსიმუმ', 'min', 'max', 'შორის', 'რეზერვუარ', 'ნიშნულ'],
+            advice: 'დაამატე, რომ სითხის დონე რეზერვუარში მინიმუმისა და მაქსიმუმის ნიშნულებს შორის უნდა იყოს.'
+          }
+        ]
+      },
+      {
+        id: 10,
+        type: 'text',
+        question: '10. განმარტოს, როგორ მოწმდება მოხვევის შუქ-მაჩვენებლების მუშაობის გამართულობა',
+        officialAnswer: 'სატრანსპორტო საშუალების ანთების გასაღების შესაბამის მდგომარეობაში გადართვის შემდეგ, უნდა ჩაირთოს მარცხნივ და მარჯვნივ მოხვევის შუქ-მაჩვენებლები და მათი ჩართვა უნდა შემოწმდეს საზომ-საკონტროლო ხელსაწყოების დაფაზე შესაბამისი საკონტროლო მაჩვენებლით, რის შემდეგაც, ვიზუალურად (დაიშვება, მათ შორის, მესამე პირის მეშვეობით) უნდა შემოწმდეს მათი ჩართვა (მუშაობა ციმციმის რეჟიმში), ყველა მოხვევის შუქ-მაჩვენებლის მთლიანობა, სისუფთავე და მუშაობის გამართულობა.',
+        keyConcepts: [
+          {
+            label: 'მარცხნივ და მარჯვნივ ჩართვა და დაფაზე საკონტროლო მაჩვენებლით შემოწმება',
+            keywords: ['მარცხნ', 'მარჯვნ', 'დაფ', 'საკონტროლო', 'მაჩვენებ', 'გასაღებ', 'ჩართ'],
+            advice: 'ახსენე, რომ ირთვება მარცხნივ და მარჯვნივ მაჩვენებლები და მოწმდება დაფაზე საკონტროლო მაჩვენებლით.'
+          },
+          {
+            label: 'ვიზუალური შემოწმება (ციმციმის რეჟიმი, მთლიანობა, სისუფთავე)',
+            keywords: ['ვიზუალ', 'ციმციმ', 'მთლიან', 'სისუფთავ', 'პირ'],
+            advice: 'დაამატე ვიზუალური შემოწმება (თუნდაც მესამე პირის დახმარებით): ციმციმის რეჟიმი, მთლიანობა და სისუფთავე.'
+          }
+        ]
+      },
+      {
+        id: 11,
+        type: 'text',
+        question: '11. განმარტოს, როგორ მოწმდება ფარებისა და შუქამრეკლების მწყობრში ყოფნა',
+        officialAnswer: 'სატრანსპორტო საშუალების ანთების გასაღების შესაბამის მდგომარეობაში გადართვის შემდეგ უნდა ჩაირთოს გაბარიტული სინათლეები და მათი ჩართვა უნდა შემოწმდეს საზომ-საკონტროლო ხელსაწყოების დაფაზე შესაბამისი საკონტროლო მაჩვენებლით, რის შემდეგაც ვიზუალურად (დაიშვება, მათ შორის, მესამე პირის მეშვეობით) უნდა შემოწმდეს მათი ჩართვა, ყველა გაბარიტული სინათლის და შუქამრეკლის მთლიანობა, სისუფთავე და მუშაობის გამართულობა. ამავე მეთოდით უნდა შემოწმდეს ახლო და შორი განათების ფარების მწყობრში ყოფნა. ფარების გამართულობის შესამოწმებლად შესაძლებელია ასევე გამოყენებულ იქნეს სატრანსპორტო საშუალების წინ არსებული კედელი ან სხვა ობიექტი.',
+        keyConcepts: [
+          {
+            label: 'გაბარიტები, ახლო და შორი განათების ფარები და დაფის მაჩვენებელი',
+            keywords: ['გაბარიტ', 'ახლო', 'შორ', 'ფარ', 'დაფ', 'საკონტროლო', 'განათ'],
+            advice: 'მიუთითე გაბარიტების, ახლო და შორი განათების ფარების ჩართვასა და დაფაზე საკონტროლო მაჩვენებლით შემოწმებაზე.'
+          },
+          {
+            label: 'ვიზუალური შემოწმება (მთლიანობა, სისუფთავე, შუქამრეკლები, კედელი/ობიექტი)',
+            keywords: ['ვიზუალ', 'შუქამრეკლ', 'მთლიან', 'სისუფთავ', 'კედელ', 'ობიექტ', 'პირ'],
+            advice: 'დაამატე ვიზუალური შემოწმება (მესამე პირის ან წინ მდგომი კედლის/ობიექტის დახმარებით) — მთლიანობა, სისუფთავე და შუქამრეკლების მდგომარეობა.'
+          }
+        ]
+      },
+      {
+        id: 12,
+        type: 'text',
+        question: '12. განმარტოს, როგორ მოწმდება მუშაობს თუ არა საავარიო შუქსიგნალიზაცია',
+        officialAnswer: 'უნდა ჩაირთოს საავარიო შუქსიგნალიზაცია და მისი ჩართვა შემოწმდეს საზომ-საკონტროლო ხელსაწყოების დაფაზე შესაბამისი საკონტროლო მაჩვენებლით, რის შემდეგაც, ვიზუალურად (დაიშვება, მათ შორის, მესამე პირის მეშვეობით) უნდა შემოწმდეს მათი ჩართვა (საავარიო შუქსიგნალიზაცია უნდა უზრუნველყოფდეს მოხვევის ყველა შუქ-მაჩვენებლის სინქრონულ მუშაობას ციმციმის რეჟიმში), ყველა მოხვევის შუქ-მაჩვენებლის მთლიანობა, სისუფთავე და მუშაობის გამართულობა.',
+        keyConcepts: [
+          {
+            label: 'საავარიო შუქსიგნალიზაციის ჩართვა და დაფაზე შემოწმება',
+            keywords: ['საავარიო', 'ავარიულ', 'დაფ', 'საკონტროლო', 'მაჩვენებ', 'ჩართ'],
+            advice: 'აღნიშნე საავარიო შუქსიგნალიზაციის ჩართვა და ხელსაწყოთა დაფაზე საკონტროლო მაჩვენებლით შემოწმება.'
+          },
+          {
+            label: 'ვიზუალური შემოწმება — ყველა მაჩვენებლის სინქრონული ციმციმი, მთლიანობა და სისუფთავე',
+            keywords: ['ვიზუალ', 'სინქრონ', 'ციმციმ', 'მთლიან', 'სისუფთავ', 'ყველა'],
+            advice: 'დაამატე ვიზუალური შემოწმება: ყველა შუქ-მაჩვენებლის სინქრონული ციმციმი, მთლიანობა და სისუფთავე.'
+          }
+        ]
+      },
+      {
+        id: 13,
+        type: 'text',
+        question: '13. განმარტოს, როგორ მოწმდება მინამრეცხის რეზერვუარში სითხის დონე',
+        officialAnswer: 'მინამრეცხის რეზერვუარში სითხის დონის შემოწმება შესაძლებელია სატრანსპორტო საშუალების ანთების გასაღების შესაბამის მდგომარეობაში გადართვის შემდეგ საზომ-საკონტროლო ხელსაწყოების დაფაზე შესაბამისი საკონტროლო მაჩვენებლით, ხოლო ასეთი საკონტროლო მაჩვენებლის არარსებობის შემთხვევაში, გამოიყენება სატრანსპორტო საშუალების ტექნიკური ექსპლუატაციის ინსტრუქცია.',
+        keyConcepts: [
+          {
+            label: 'გასაღების გადართვის შემდეგ ხელსაწყოთა დაფაზე საკონტროლო მაჩვენებლით',
+            keywords: ['დაფ', 'საკონტროლო', 'მაჩვენებ', 'გასაღებ', 'მინამრეცხ', 'სითხ'],
+            advice: 'მიუთითე, რომ მოწმდება გასაღების გადართვის შემდეგ ხელსაწყოთა დაფაზე საკონტროლო მაჩვენებლით.'
+          },
+          {
+            label: 'მაჩვენებლის არარსებობისას — ტექნიკური ექსპლუატაციის ინსტრუქციით',
+            keywords: ['ინსტრუქც', 'ექსპლუატაც', 'არარსებობ', 'არ აქვ'],
+            advice: 'დაამატე, რომ თუ დაფაზე ასეთი მაჩვენებელი არ არის, გამოიყენება ტექნიკური ექსპლუატაციის ინსტრუქცია.'
+          }
+        ]
+      },
+      {
+        id: 14,
+        type: 'text',
+        question: '14. განმარტოს, როგორ მოწმდება საბურავები, რათა დარწმუნდეს მათში რეკომენდებული ჰაერის წნევის არსებობაში',
+        officialAnswer: 'საბურავების ჰაერის წნევის შესამოწმებლად გამოყენებული უნდა იქნეს მწარმოებლის ინსტრუქციები და შესაბამისი მოწყობილბები − საზომ-საკონტროლო ხელსაწყოების დაფის შესაბამისი საკონტროლო მაჩვენებელი ან/და მანომეტრი. საბურავში ჰაერის წნევა უნდა შემოწმდეს ცივი საბურავის პირობებში.',
+        keyConcepts: [
+          {
+            label: 'მწარმოებლის ინსტრუქცია და მანომეტრი ან/და დაფის მაჩვენებელი',
+            keywords: ['მანომეტრ', 'დაფ', 'მაჩვენებ', 'ინსტრუქც', 'წნევ', 'საბურავ'],
+            advice: 'ახსენე მწარმოებლის ინსტრუქციები და მანომეტრი ან/და დაფის საკონტროლო მაჩვენებელი.'
+          },
+          {
+            label: 'ცივი საბურავის პირობებში',
+            keywords: ['ცივ', 'გაგრილებ'],
+            advice: 'აუცილებლად მიუთითე, რომ წნევა მოწმდება ცივი საბურავის პირობებში.'
+          }
+        ]
+      },
+      {
+        id: 15,
+        type: 'text',
+        question: '15. განმარტოს, როგორ მოწმდება საბურავები, რათა დარწმუნდეს პროტექტორის ნახატის საკმარისი სიმაღლის არსებობაში',
+        officialAnswer: 'საბურავების პროტექტორის ნახატის სიმაღლის შესამოწმებლად გამოყენებული უნდა იქნეს მწარმოებლის ინსტრუქციები და სპეციალური თარგი ან სახაზავი. გაზომვა უნდა განხორციელდეს პროტექტორის ყველაზე მეტად გაცვეთილ ადგილას.',
+        keyConcepts: [
+          {
+            label: 'მწარმოებლის ინსტრუქცია და სპეციალური თარგი ან სახაზავი',
+            keywords: ['თარგ', 'სახაზავ', 'ინსტრუქც', 'პროტექტორ', 'სიმაღლ', 'გაზომ'],
+            advice: 'მიუთითე მწარმოებლის ინსტრუქციებზე და სპეციალურ თარგზე ან სახაზავზე.'
+          },
+          {
+            label: 'პროტექტორის ყველაზე მეტად გაცვეთილ ადგილას',
+            keywords: ['ყველაზე', 'გაცვეთ', 'ცვეთ', 'ადგილ', 'ნახატ'],
+            advice: 'დაამატე, რომ გაზომვა ხდება პროტექტორის ყველაზე მეტად გაცვეთილ ადგილას.'
+          }
+        ]
+      },
+      {
+        id: 16,
+        type: 'hood',
+        targetPart: 'coolant',
+        question: '16. აჩვენოს, სად მოწმდება ძრავის გაგრილების სისტემაში გამაგრილებელი სითხის დონე',
+        explanation: 'სწორია! ეს არის ძრავის გაგრილების სისტემის (ანტიფრიზის) გამჭვირვალე რეზერვუარი, რომლის ხუფზეც თერმომეტრის ნიშანია დახატული.'
+      },
+      {
+        id: 17,
+        type: 'hood',
+        targetPart: 'washer',
+        question: '17. აჩვენოს, სად მდებარეობს მინამრეცხის რეზერვუარი',
+        explanation: 'სწორია! მინამრეცხის რეზერვუარს აქვს ლურჯი ხუფი, რომელზეც საქარე მინისა და წყლის შადრევნის სიმბოლოა გამოსახული.'
+      },
+      {
+        id: 18,
+        type: 'horn',
+        question: '18. აჩვენოს, როგორ მოწმდება ხმოვანი სიგნალის გამართულობა',
+        explanation: 'სწორია! საჭიროების შემთხვევაში ანთების გასაღების შესაბამის მდგომარეობაში გადართვის შემდეგ, ხმოვანი სიგნალის ღილაკზე დაჭერით უნდა ჩაირთოს თანაბარი და საკმარისი ხმამაღლობის სიგნალი.'
+      },
+      {
+        id: 19,
+        type: 'hood',
+        targetPart: 'dipstick',
+        question: '19. აჩვენოს, სად მოწმდება ძრავში ზეთის დონე',
+        explanation: 'სწორია! ეს ყვითელი/ნარინჯისფერი რგოლი არის ძრავში ზეთის დონის შესამოწმებელი ცეცის (შუპის) სახელური.'
+      },
+      {
+        id: 20,
+        type: 'hood',
+        targetPart: 'brake',
+        question: '20. აჩვენოს, სად მდებარეობს სამუხრუჭე სითხის რეზერვუარი',
+        explanation: 'სწორია! სამუხრუჭე სითხის რეზერვუარი მდებარეობს საჭის მხარეს (საქარე მინასთან ახლოს) და მის ხუფზე გამოსახულია წრეში ჩასმული ძახილის ნიშანი (!).'
+      }
+    ];
+
+    // ნაწილების სახელები (შეცდომის დროს რომ ვუთხრათ მომხმარებელს, რას დააჭირა)
+    const PART_NAMES = {
+      coolant: 'გამაგრილებელი სითხის (ანტიფრიზის) რეზერვუარს',
+      washer: 'მინამრეცხის რეზერვუარს',
+      dipstick: 'ზეთის დონის შესამოწმებელ ცეცს (შუპს)',
+      brake: 'სამუხრუჭე სითხის რეზერვუარს',
+      battery: 'აკუმულატორს',
+      airfilter: 'ჰაერის ფილტრის ყუთს',
+      oilcap: 'ზეთის ჩასასხმელ ხუფს (და არა დონის შესამოწმებელ ცეცს)',
+      fan: 'რადიატორის ვენტილატორს'
+    };
+
+    // აპლიკაციის მდგომარეობა
+    let currentMode = 'all';
+    let quizQueue = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answered = false;
+
+    // DOM ელემენტები
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const homeBtn = document.getElementById('homeBtn');
+
+    const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
+    const apiKeyStatusBadge = document.getElementById('apiKeyStatusBadge');
+    const checkerModeHint = document.getElementById('checkerModeHint');
+
+    const progressText = document.getElementById('progressText');
+    const scoreText = document.getElementById('scoreText');
+    const progressBar = document.getElementById('progressBar');
+    const questionBadge = document.getElementById('questionBadge');
+    const questionTypeBadge = document.getElementById('questionTypeBadge');
+    const questionTitle = document.getElementById('questionTitle');
+
+    const textAnswerContainer = document.getElementById('textAnswerContainer');
+    const userAnswerInput = document.getElementById('userAnswerInput');
+    const checkAnswerBtn = document.getElementById('checkAnswerBtn');
+
+    const hoodContainer = document.getElementById('hoodContainer');
+    const hornDemoBox = document.getElementById('hornDemoBox');
+    const hoodDiagramWrapper = document.getElementById('hoodDiagramWrapper');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackHeader = document.getElementById('feedbackHeader');
+    const feedbackText = document.getElementById('feedbackText');
+    const missingAdviceBox = document.getElementById('missingAdviceBox');
+    const missingAdviceList = document.getElementById('missingAdviceList');
+    const officialAnswerBox = document.getElementById('officialAnswerBox');
+    const officialAnswerText = document.getElementById('officialAnswerText');
+    const nextBtn = document.getElementById('nextBtn');
+
+    const resultEmoji = document.getElementById('resultEmoji');
+    const resultMessage = document.getElementById('resultMessage');
+    const finalScoreText = document.getElementById('finalScoreText');
+    const wrongAnswersSection = document.getElementById('wrongAnswersSection');
+    const wrongAnswersCount = document.getElementById('wrongAnswersCount');
+    const wrongAnswersList = document.getElementById('wrongAnswersList');
+    const mistakesShortcutBox = document.getElementById('mistakesShortcutBox');
+    const homeMistakesCount = document.getElementById('homeMistakesCount');
+
+    // არასწორი პასუხების ისტორია (მასივი)
+    let wrongAnswersLog = [];
+
+    function recordWrongAnswer(q, userResponseText, adviceList) {
+      wrongAnswersLog.push({
+        id: q.id,
+        question: q.question,
+        userResponse: userResponseText || 'პასუხი არ არის მითითებული',
+        advice: Array.isArray(adviceList) ? adviceList : [],
+        officialAnswer: q.officialAnswer || q.explanation || ''
+      });
+      renderWrongAnswersSection();
+    }
+
+    function renderWrongAnswersSection() {
+      const count = wrongAnswersLog.length;
+      if (homeMistakesCount) {
+        homeMistakesCount.textContent = String(count);
+      }
+      if (mistakesShortcutBox) {
+        if (count > 0) {
+          mistakesShortcutBox.classList.remove('hidden');
+        } else {
+          mistakesShortcutBox.classList.add('hidden');
+        }
+      }
+
+      if (!wrongAnswersSection || !wrongAnswersList || !wrongAnswersCount) return;
+      wrongAnswersCount.textContent = String(count);
+
+      if (count === 0) {
+        wrongAnswersSection.classList.add('hidden');
+        wrongAnswersList.innerHTML = '';
+        return;
+      }
+
+      wrongAnswersSection.classList.remove('hidden');
+      wrongAnswersList.innerHTML = '';
+
+      wrongAnswersLog.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2 text-xs sm:text-sm';
+
+        const title = document.createElement('div');
+        title.className = 'font-bold text-slate-900';
+        title.textContent = `${idx + 1}. ${item.question}`;
+        card.appendChild(title);
+
+        const userLine = document.createElement('div');
+        userLine.className = 'text-rose-900';
+        userLine.innerHTML = `<strong>შენი პასუხი:</strong> ${escapeHtml(item.userResponse)}`;
+        card.appendChild(userLine);
+
+        if (item.advice && item.advice.length > 0) {
+          const adviceBox = document.createElement('div');
+          adviceBox.className = 'p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-950';
+          adviceBox.innerHTML = `<div class="font-bold mb-1">რჩევა (რა აკლია):</div><ul class="list-disc list-inside space-y-0.5">${item.advice.map(a => `<li>${escapeHtml(a)}</li>`).join('')}</ul>`;
+          card.appendChild(adviceBox);
+        }
+
+        if (item.officialAnswer) {
+          const offBox = document.createElement('div');
+          offBox.className = 'p-2.5 rounded-lg bg-white border border-slate-200 text-slate-700';
+          offBox.innerHTML = `<strong class="text-slate-900">სწორი / სტანდარტული პასუხი:</strong> ${escapeHtml(item.officialAnswer)}`;
+          card.appendChild(offBox);
+        }
+
+        wrongAnswersList.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function clearWrongAnswersLog() {
+      wrongAnswersLog = [];
+      renderWrongAnswersSection();
+    }
+
+    function openMistakesFromHome() {
+      if (wrongAnswersLog.length === 0) return;
+      startScreen.classList.add('hidden');
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+      homeBtn.classList.remove('hidden');
+      resultEmoji.textContent = '📝';
+      resultMessage.textContent = 'გადახედე შენს არასწორ ან დასახვეწ პასუხებს და დამატებულ რჩევებს.';
+      finalScoreText.textContent = `${wrongAnswersLog.length} შეცდომა`;
+      renderWrongAnswersSection();
+    }
+
+    // API გასაღების წაკითხვა და სტატუსის განახლება
+    function getSavedApiKey() {
+      try {
+        return (localStorage.getItem(API_KEY_STORAGE_KEY) || '').trim();
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function updateApiKeyUI() {
+      const key = getSavedApiKey();
+      if (key) {
+        apiKeyStatusBadge.textContent = '✨ Gemini AI აქტიურია';
+        apiKeyStatusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
+        checkerModeHint.textContent = 'შემოწმება: Gemini AI (gemini-2.5-flash)';
+      } else {
+        apiKeyStatusBadge.textContent = 'უფასო ლოკალური რეჟიმი';
+        apiKeyStatusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
+        checkerModeHint.textContent = 'შემოწმება: ლოკალური ჭკვიანური ანალიზი (გასაღების გარეშე)';
+      }
+    }
+
+    function saveApiKey() {
+      const val = geminiApiKeyInput.value.trim();
+      try {
+        if (val) {
+          localStorage.setItem(API_KEY_STORAGE_KEY, val);
+        } else {
+          localStorage.removeItem(API_KEY_STORAGE_KEY);
+        }
+      } catch (e) {
+        // localStorage მიუწვდომლობის შემთხვევაში იგნორირება
+      }
+      updateApiKeyUI();
+      showStartToast(val ? 'Gemini API გასაღები შეინახა.' : 'გასაღები წაიშალა — ჩართულია უფასო ლოკალური რეჟიმი.');
+    }
+
+    function clearApiKey() {
+      geminiApiKeyInput.value = '';
+      try {
+        localStorage.removeItem(API_KEY_STORAGE_KEY);
+      } catch (e) {
+        // იგნორირება
+      }
+      updateApiKeyUI();
+      showStartToast('გასაღები გასუფთავდა. აქტიურია უფასო ლოკალური შემოწმება.');
+    }
+
+    function showStartToast(msg) {
+      let toast = document.getElementById('apiToast');
+      if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'apiToast';
+        toast.className = 'mt-3 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2';
+        apiKeyStatusBadge.closest('div.mt-5').appendChild(toast);
+      }
+      toast.textContent = msg;
+    }
+
+    // ინიციალიზაციისას გასაღების ჩატვირთვა
+    (function initKeyField() {
+      const saved = getSavedApiKey();
+      if (saved) {
+        geminiApiKeyInput.value = saved;
+      }
+      updateApiKeyUI();
+    })();
+
+    // მთავარ მენიუში დაბრუნება
+    function goHome() {
+      startScreen.classList.remove('hidden');
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      homeBtn.classList.add('hidden');
+    }
+
+    // სქემაზე ანიმაციების გასუფთავება
+    function resetHoodVisuals() {
+      const parts = document.querySelectorAll('.hood-part');
+      parts.forEach(el => {
+        el.classList.remove('part-correct', 'part-wrong');
+      });
+    }
+
+    // რეჟიმის დაწყება
+    function startQuiz(mode) {
+      currentMode = mode || 'all';
+      score = 0;
+      currentIndex = 0;
+
+      if (currentMode === 'all') {
+        quizQueue = [...ALL_QUESTIONS];
+      } else if (currentMode === 'mcq') {
+        quizQueue = ALL_QUESTIONS.filter(q => q.type === 'text');
+      } else if (currentMode === 'hood') {
+        quizQueue = ALL_QUESTIONS.filter(q => q.type === 'hood' || q.type === 'horn');
+      } else if (currentMode === 'exam') {
+        const textQs = ALL_QUESTIONS.filter(q => q.type === 'text');
+        const practicalQs = ALL_QUESTIONS.filter(q => q.type === 'hood' || q.type === 'horn');
+        const randomText = textQs[Math.floor(Math.random() * textQs.length)];
+        const randomPractical = practicalQs[Math.floor(Math.random() * practicalQs.length)];
+        quizQueue = [randomText, randomPractical];
+      }
+
+      if (!quizQueue || quizQueue.length === 0) {
+        quizQueue = [...ALL_QUESTIONS];
+      }
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      homeBtn.classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    // მიმდინარე კითხვის გამოტანა
+    function renderQuestion() {
+      answered = false;
+      resetHoodVisuals();
+
+      const q = quizQueue[currentIndex];
+      const total = quizQueue.length;
+
+      progressText.textContent = `კითხვა ${currentIndex + 1} / ${total}`;
+      scoreText.textContent = String(score);
+      progressBar.style.width = `${Math.round(((currentIndex + 1) / total) * 100)}%`;
+
+      questionBadge.textContent = `საკითხი №${q.id}`;
+      questionTitle.textContent = q.question;
+
+      // უკუკავშირისა და ღილაკების დამალვა
+      feedbackBox.classList.add('hidden');
+      missingAdviceBox.classList.add('hidden');
+      missingAdviceList.innerHTML = '';
+      officialAnswerBox.classList.add('hidden');
+      officialAnswerText.textContent = '';
+      nextBtn.classList.add('hidden');
+
+      if (q.type === 'text') {
+        questionTypeBadge.textContent = 'წერითი პასუხი და შემოწმება';
+        textAnswerContainer.classList.remove('hidden');
+        hoodContainer.classList.add('hidden');
+        userAnswerInput.value = '';
+        userAnswerInput.disabled = false;
+        checkAnswerBtn.disabled = false;
+        checkAnswerBtn.textContent = 'შემოწმება';
+        updateApiKeyUI();
+      } else if (q.type === 'horn') {
+        questionTypeBadge.textContent = 'პრაქტიკული ჩვენება';
+        textAnswerContainer.classList.add('hidden');
+        hoodContainer.classList.remove('hidden');
+        hoodContainer.classList.add('flex');
+        hornDemoBox.classList.remove('hidden');
+        hoodDiagramWrapper.classList.add('hidden');
+      } else {
+        questionTypeBadge.textContent = 'კაპოტის სქემა';
+        textAnswerContainer.classList.add('hidden');
+        hoodContainer.classList.remove('hidden');
+        hoodContainer.classList.add('flex');
+        hornDemoBox.classList.add('hidden');
+        hoodDiagramWrapper.classList.remove('hidden');
+      }
+    }
+
+    // ლოკალური ჭკვიანური შემოწმება საკვანძო კონცეფციების მიხედვით
+    function evaluateLocally(q, answerText) {
+      const normalized = answerText.toLowerCase();
+      const concepts = q.keyConcepts || [];
+      const matched = [];
+      const missing = [];
+
+      concepts.forEach(concept => {
+        const found = (concept.keywords || []).some(kw => normalized.includes(kw.toLowerCase()));
+        if (found) {
+          matched.push(concept.label);
+        } else {
+          missing.push(concept.advice || concept.label);
+        }
+      });
+
+      const ratio = concepts.length > 0 ? matched.length / concepts.length : 0;
+      const isCorrect = ratio >= 0.65 || (concepts.length <= 2 && matched.length === concepts.length);
+
+      let summary = '';
+      if (isCorrect && missing.length === 0) {
+        summary = 'შესანიშნავი პასუხია! მოიცავს ყველა ძირითად საკვანძო პირობას.';
+      } else if (isCorrect) {
+        summary = 'პასუხის ძირითადი აზრი სწორია, თუმცა სრულყოფისთვის შეგიძლია კიდევ რამდენიმე დეტალი დაამატო.';
+      } else {
+        summary = 'პასუხს აკლია რამდენიმე მნიშვნელოვანი საგამოცდო პირობა. იხილე ქვემოთ მოცემული რჩევები.';
+      }
+
+      return {
+        isCorrect,
+        summary,
+        adviceItems: missing
+      };
+    }
+
+    // Gemini API-ით შეფასება (თუ მომხმარებელს შენახული აქვს გასაღები)
+    async function evaluateWithGemini(apiKey, q, answerText) {
+      const prompt = [
+        'შენ ხარ საქართველოში მართვის მოწმობის პრაქტიკული გამოცდის ტექნიკური კითხვების შემფასებელი.',
+        'შეაფასე კანდიდატის პასუხი ოფიციალურ სტანდარტულ პასუხთან შედარებით.',
+        `კითხვა: ${q.question}`,
+        `ოფიციალური პასუხი: ${q.officialAnswer}`,
+        `კანდიდატის პასუხი: ${answerText}`,
+        'უპასუხე მხოლოდ ვალიდური JSON ფორმატში (markdown-ის გარეშე), შემდეგი სტრუქტურით:',
+        '{"isCorrect": boolean, "summary": "მოკლე შეფასება ქართულად", "missingAdvice": ["კონკრეტული რჩევა 1 რა აკლია", "კონკრეტული რჩევა 2"]}'
+      ].join('\n');
+
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json'
+            }
+          })
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const cleaned = rawText.replace(/```json|```/gi, '').trim();
+      const parsed = JSON.parse(cleaned);
+
+      return {
+        isCorrect: Boolean(parsed.isCorrect),
+        summary: String(parsed.summary || 'პასუხი შემოწმდა.'),
+        adviceItems: Array.isArray(parsed.missingAdvice) ? parsed.missingAdvice.filter(Boolean) : []
+      };
+    }
+
+    // წერითი პასუხის შემოწმება
+    async function checkTypedAnswer() {
+      if (answered) return;
+      const q = quizQueue[currentIndex];
+      const answerText = userAnswerInput.value.trim();
+
+      if (!answerText) {
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 bg-amber-50 border-amber-300';
+        feedbackHeader.className = 'font-extrabold text-base sm:text-lg mb-1.5 flex items-center gap-2 text-amber-800';
+        feedbackHeader.innerHTML = '<span>⚠️</span><span>გთხოვ, ჯერ ჩაწერო პასუხი</span>';
+        feedbackText.textContent = 'შემოწმებისთვის აკრიფე შენი პასუხი ზედა ველში.';
+        missingAdviceBox.classList.add('hidden');
+        officialAnswerBox.classList.add('hidden');
+        return;
+      }
+
+      answered = true;
+      userAnswerInput.disabled = true;
+      checkAnswerBtn.disabled = true;
+      checkAnswerBtn.textContent = 'მოწმდება...';
+
+      let result;
+      const savedKey = getSavedApiKey();
+
+      if (savedKey) {
+        try {
+          result = await evaluateWithGemini(savedKey, q, answerText);
+        } catch (err) {
+          // თუ API გამოძახება ვერ შესრულდა, ავტომატურად გადავდივართ ლოკალურ შეფასებაზე
+          const localRes = evaluateLocally(q, answerText);
+          result = {
+            ...localRes,
+            summary: `${localRes.summary} (AI კავშირის დროებითი შეფერხების გამო გამოყენებულია ლოკალური შემოწმება).`
+          };
+        }
+      } else {
+        result = evaluateLocally(q, answerText);
+      }
+
+      if (result.isCorrect) {
+        score += 1;
+        scoreText.textContent = String(score);
+        feedbackBox.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50 border-emerald-300';
+        feedbackHeader.className = 'font-extrabold text-base sm:text-lg mb-1.5 flex items-center gap-2 text-emerald-800';
+        feedbackHeader.innerHTML = '<span>✅</span><span>პასუხი ჩაითვალა სწორად</span>';
+      } else {
+        recordWrongAnswer(q, answerText, result.adviceItems);
+        feedbackBox.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 bg-rose-50 border-rose-300';
+        feedbackHeader.className = 'font-extrabold text-base sm:text-lg mb-1.5 flex items-center gap-2 text-rose-800';
+        feedbackHeader.innerHTML = '<span>❌</span><span>პასუხი საჭიროებს დახვეწას</span>';
+      }
+
+      feedbackBox.classList.remove('hidden');
+      feedbackText.textContent = result.summary;
+
+      if (result.adviceItems && result.adviceItems.length > 0) {
+        missingAdviceList.innerHTML = '';
+        result.adviceItems.forEach(item => {
+          const li = document.createElement('li');
+          li.textContent = item;
+          missingAdviceList.appendChild(li);
+        });
+        missingAdviceBox.classList.remove('hidden');
+      } else {
+        missingAdviceBox.classList.add('hidden');
+      }
+
+      if (q.officialAnswer) {
+        officialAnswerText.textContent = q.officialAnswer;
+        officialAnswerBox.classList.remove('hidden');
+      }
+
+      checkAnswerBtn.textContent = 'შემოწმებულია';
+      nextBtn.classList.remove('hidden');
+    }
+
+    // კაპოტის სქემაზე დეტალზე დაჭერის დამუშავება
+    function handleHoodClick(partKey) {
+      if (answered) return;
+      const q = quizQueue[currentIndex];
+      if (!q || q.type !== 'hood') return;
+
+      answered = true;
+      resetHoodVisuals();
+
+      const clickedEl = document.getElementById(`part-${partKey}`);
+      const targetEl = document.getElementById(`part-${q.targetPart}`);
+
+      feedbackBox.classList.remove('hidden');
+      missingAdviceBox.classList.add('hidden');
+      officialAnswerBox.classList.add('hidden');
+
+      if (partKey === q.targetPart) {
+        score += 1;
+        scoreText.textContent = String(score);
+        if (clickedEl) clickedEl.classList.add('part-correct');
+        feedbackBox.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50 border-emerald-300';
+        feedbackHeader.className = 'font-extrabold text-base sm:text-lg mb-1.5 flex items-center gap-2 text-emerald-800';
+        feedbackHeader.innerHTML = '<span>✅</span><span>სწორი არჩევანი!</span>';
+        feedbackText.textContent = q.explanation;
+      } else {
+        if (clickedEl) clickedEl.classList.add('part-wrong');
+        if (targetEl) targetEl.classList.add('part-correct');
+        const clickedLabel = PART_NAMES[partKey] || 'სხვა დეტალს';
+        const targetLabel = PART_NAMES[q.targetPart] || 'საჭირო დეტალს';
+        recordWrongAnswer(
+          q,
+          `მონიშნულია: ${clickedLabel}`,
+          [`სწორი ელემენტია: ${targetLabel}.`]
+        );
+        feedbackBox.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 bg-rose-50 border-rose-300';
+        feedbackHeader.className = 'font-extrabold text-base sm:text-lg mb-1.5 flex items-center gap-2 text-rose-800';
+        feedbackHeader.innerHTML = '<span>❌</span><span>არასწორია</span>';
+        feedbackText.textContent = `შენ დააჭირე ${clickedLabel}. სწორი ადგილი მონიშნულია მწვანედ — ეს არის ${targetLabel}.`;
+      }
+
+      nextBtn.classList.remove('hidden');
+    }
+
+    // ხმოვანი სიგნალის ჩვენების დამუშავება
+    function handleHornDemo() {
+      if (answered) return;
+      const q = quizQueue[currentIndex];
+      if (!q || q.type !== 'horn') return;
+
+      answered = true;
+      score += 1;
+      scoreText.textContent = String(score);
+
+      feedbackBox.classList.remove('hidden');
+      missingAdviceBox.classList.add('hidden');
+      officialAnswerBox.classList.add('hidden');
+      feedbackBox.className = 'mt-5 rounded-2xl p-4 sm:p-5 border-2 bg-emerald-50 border-emerald-300';
+      feedbackHeader.className = 'font-extrabold text-base sm:text-lg mb-1.5 flex items-center gap-2 text-emerald-800';
+      feedbackHeader.innerHTML = '<span>🔊</span><span>ბიპ! ხმოვანი სიგნალი შემოწმდა</span>';
+      feedbackText.textContent = q.explanation;
+      nextBtn.classList.remove('hidden');
+    }
+
+    // შემდეგ კითხვაზე გადასვლა ან შედეგების ჩვენება
+    function nextQuestion() {
+      if (currentIndex + 1 < quizQueue.length) {
+        currentIndex += 1;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    // შედეგების ეკრანის გამოტანა
+    function showResults() {
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      const total = quizQueue.length;
+      finalScoreText.textContent = `${score} / ${total}`;
+      renderWrongAnswersSection();
+      const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+      if (pct >= 80) {
+        resultEmoji.textContent = '🏆';
+        resultMessage.textContent = 'შესანიშნავი შედეგია! ტექნიკური საკითხები კარგად გაქვს ათვისებული — ხუთშაბათს თავდაჯერებულად იქნები.';
+      } else if (pct >= 50) {
+        resultEmoji.textContent = '👍';
+        resultMessage.textContent = 'კარგი ბაზაა! გადახედე იმ საკითხებს, სადაც რჩევები ამოაგდო და კიდევ ერთხელ გაიმეორე.';
+      } else {
+        resultEmoji.textContent = '💪';
+        resultMessage.textContent = 'არაუშავს, სწორედ ამისთვის ვარჯიშობ! გაიარე კითხვები კიდევ ერთხელ და თითოეული პირობა დაამახსოვრე.';
+      }
+    }
+
+    // გლობალურ window ობიექტზე მიბმა, რათა inline onclick გამოძახებებმა ყოველთვის იმუშაოს
+    window.goHome = goHome;
+    window.startQuiz = startQuiz;
+    window.saveApiKey = saveApiKey;
+    window.clearApiKey = clearApiKey;
+    window.checkTypedAnswer = checkTypedAnswer;
+    window.handleHoodClick = handleHoodClick;
+    window.handleHornDemo = handleHornDemo;
+    window.nextQuestion = nextQuestion;
+    window.clearWrongAnswersLog = clearWrongAnswersLog;
+    window.openMistakesFromHome = openMistakesFromHome;
+    document.addEventListener('DOMContentLoaded', () => {
+      window.goHome = goHome;
+      window.startQuiz = startQuiz;
+      window.saveApiKey = saveApiKey;
+      window.clearApiKey = clearApiKey;
+      window.checkTypedAnswer = checkTypedAnswer;
+      window.handleHoodClick = handleHoodClick;
+      window.handleHornDemo = handleHornDemo;
+      window.nextQuestion = nextQuestion;
+    });
+  </script>
+</body>
+</html>
