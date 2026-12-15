@@ -56,7 +56,7 @@
         </div>
         <div>
           <h1 class="font-bold text-sm sm:text-base leading-tight">ტექნიკური კითხვები</h1>
-          <p class="text-[11px] text-slate-300">ქალაქის პრაქტიკული გამოცდა</p>
+          <p class="text-[11px] text-amber-300 font-semibold">უფასოა — მხოლოდ 4 საათით • <span id="freeTimerHeader">04:00:00</span></p>
         </div>
       </div>
 
@@ -76,8 +76,13 @@
     <!-- 1. საწყისი ეკრანი (რეჟიმის არჩევა) -->
     <section id="startScreen" class="space-y-5 my-auto">
       <div class="bg-white rounded-2xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
-        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold mb-3">
-          <span>ოფიციალური 20 საკითხი</span>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-semibold">
+            <span>ოფიციალური 20 საკითხი</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
+            <span>⏳ უფასოა მხოლოდ 4 საათით</span>
+          </span>
         </div>
         <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 mb-2">
           მოემზადე გამოცდის ტექნიკური ნაწილისთვის
@@ -163,6 +168,22 @@
           </button>
         </div>
 
+        <!-- ოფიციალური პასუხების სრული ცნობარის ჩართვა -->
+        <div class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs sm:text-sm text-slate-700 font-semibold">
+            📖 20-ვე საკითხის ოფიციალური პასუხების ცნობარი
+          </div>
+          <button
+            type="button"
+            onclick="toggleStudyGuide()"
+            class="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs sm:text-sm font-bold transition"
+          >
+            ცნობარის გახსნა / დახურვა
+          </button>
+        </div>
+
+        <div id="studyGuideSection" class="hidden mt-4 space-y-2.5 max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
 
       <!-- მინი-მინიშნება კაპოტის ფერებზე -->
       <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 flex gap-3 items-start">
@@ -416,6 +437,32 @@
       </div>
     </section>
   </main>
+
+  <script>
+    // Gemini API გასაღების შენახვის გასაღები localStorage-ში
+    const API_KEY_STORAGE_KEY = 'driving_exam_gemini_api_key_v1';
+    const FREE_FOUR_HOURS_MS = 4 * 60 * 60 * 1000;
+    const freeSessionStartTime = Date.now();
+
+    function formatRemainingTime(ms) {
+      const clamped = Math.max(0, ms);
+      const totalSeconds = Math.floor(clamped / 1000);
+      const hours = Math.floor(totalSeconds / 3600);
+      const minutes = Math.floor((totalSeconds % 3600) / 60);
+      const seconds = totalSeconds % 60;
+      return [hours, minutes, seconds].map(n => String(n).padStart(2, '0')).join(':');
+    }
+
+    function updateFreeFourHourTimer() {
+      const el = document.getElementById('freeTimerHeader');
+      if (!el) return;
+      const elapsed = Date.now() - freeSessionStartTime;
+      const remaining = FREE_FOUR_HOURS_MS - elapsed;
+      el.textContent = remaining > 0 ? formatRemainingTime(remaining) : '4 სთ ამოიწურა';
+    }
+
+    updateFreeFourHourTimer();
+    setInterval(updateFreeFourHourTimer, 1000);
 
     // 20-ვე ოფიციალური ტექნიკური კითხვა
     const ALL_QUESTIONS = [
@@ -769,8 +816,6 @@
     const resultScreen = document.getElementById('resultScreen');
     const homeBtn = document.getElementById('homeBtn');
 
-    const geminiApiKeyInput = document.getElementById('geminiApiKeyInput');
-    const apiKeyStatusBadge = document.getElementById('apiKeyStatusBadge');
     const checkerModeHint = document.getElementById('checkerModeHint');
 
     const progressText = document.getElementById('progressText');
@@ -910,16 +955,17 @@
       }
     }
 
-    function showStartToast(msg) {
-      let toast = document.getElementById('apiToast');
-      if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'apiToast';
-        toast.className = 'mt-3 text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 rounded-xl px-3.5 py-2';
-        apiKeyStatusBadge.closest('div.mt-5').appendChild(toast);
+    function updateApiKeyUI() {
+      if (checkerModeHint) {
+        checkerModeHint.textContent = 'შემოწმება: ლოკალური ჭკვიანური ანალიზი';
       }
-      toast.textContent = msg;
     }
+
+    function saveApiKey() {}
+    function clearApiKey() {}
+
+    // ინიციალიზაციისას რეჟიმის ჩატვირთვა
+    updateApiKeyUI();
 
     // მთავარ მენიუში დაბრუნება
     function goHome() {
@@ -1268,6 +1314,42 @@
     }
 
     // გლობალურ window ობიექტზე მიბმა, რათა inline onclick გამოძახებებმა ყოველთვის იმუშაოს
+    function renderStudyGuide() {
+      const container = document.getElementById('studyGuideSection');
+      if (!container) return;
+      container.innerHTML = '';
+
+      ALL_QUESTIONS.forEach(q => {
+        const card = document.createElement('div');
+        card.className = 'p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1.5';
+
+        const qEl = document.createElement('div');
+        qEl.className = 'font-bold text-slate-900';
+        qEl.textContent = q.question;
+        card.appendChild(qEl);
+
+        const aText = q.officialAnswer || q.explanation || '';
+        if (aText) {
+          const aEl = document.createElement('div');
+          aEl.className = 'text-slate-700 leading-relaxed';
+          aEl.textContent = aText;
+          card.appendChild(aEl);
+        }
+
+        container.appendChild(card);
+      });
+    }
+
+    function toggleStudyGuide() {
+      const container = document.getElementById('studyGuideSection');
+      if (!container) return;
+      const willShow = container.classList.contains('hidden');
+      if (willShow && !container.innerHTML.trim()) {
+        renderStudyGuide();
+      }
+      container.classList.toggle('hidden', !willShow);
+    }
+
     window.goHome = goHome;
     window.startQuiz = startQuiz;
     window.saveApiKey = saveApiKey;
@@ -1278,6 +1360,7 @@
     window.nextQuestion = nextQuestion;
     window.clearWrongAnswersLog = clearWrongAnswersLog;
     window.openMistakesFromHome = openMistakesFromHome;
+    window.toggleStudyGuide = toggleStudyGuide;
     document.addEventListener('DOMContentLoaded', () => {
       window.goHome = goHome;
       window.startQuiz = startQuiz;
