@@ -163,43 +163,6 @@
           </button>
         </div>
 
-        <!-- არასავალდებულო Gemini API გასაღების ველი (ინახება localStorage-ში) -->
-        <div class="mt-5 pt-4 border-t border-slate-100">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="geminiApiKeyInput" class="text-xs font-bold text-slate-700">
-              🤖 Gemini API გასაღები (არასავალდებულო — AI შეფასებისთვის)
-            </label>
-            <span id="apiKeyStatusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-              უფასო ლოკალური რეჟიმი
-            </span>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input
-              id="geminiApiKeyInput"
-              type="password"
-              placeholder="ჩასვი Gemini API Key (თუ ცარიელია, იმუშავებს ავტომატური შემოწმება)"
-              class="flex-1 text-xs sm:text-sm px-3.5 py-2.5 rounded-xl border border-slate-300 bg-slate-50 focus:bg-white focus:outline-none focus:border-blue-500 transition"
-            />
-            <button
-              type="button"
-              onclick="saveApiKey()"
-              class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold transition shrink-0"
-            >
-              შენახვა
-            </button>
-            <button
-              type="button"
-              onclick="clearApiKey()"
-              class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-semibold transition shrink-0"
-            >
-              გასუფთავება
-            </button>
-          </div>
-          <p class="text-[11px] text-slate-500 mt-1.5">
-            გასაღები ინახება მხოლოდ შენს ბრაუზერში (<code class="text-slate-700">localStorage</code>). უგასაღებოდაც საიტი სრულად უფასოდ და მომენტალურად ამოწმებს პასუხს.
-          </p>
-        </div>
-      </div>
 
       <!-- მინი-მინიშნება კაპოტის ფერებზე -->
       <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-amber-900 flex gap-3 items-start">
@@ -453,10 +416,6 @@
       </div>
     </section>
   </main>
-
-  <script>
-    // Gemini API გასაღების შენახვის გასაღები localStorage-ში
-    const API_KEY_STORAGE_KEY = 'driving_exam_gemini_api_key_v1';
 
     // 20-ვე ოფიციალური ტექნიკური კითხვა
     const ALL_QUESTIONS = [
@@ -951,45 +910,6 @@
       }
     }
 
-    function updateApiKeyUI() {
-      const key = getSavedApiKey();
-      if (key) {
-        apiKeyStatusBadge.textContent = '✨ Gemini AI აქტიურია';
-        apiKeyStatusBadge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800';
-        checkerModeHint.textContent = 'შემოწმება: Gemini AI (gemini-2.5-flash)';
-      } else {
-        apiKeyStatusBadge.textContent = 'უფასო ლოკალური რეჟიმი';
-        apiKeyStatusBadge.className = 'text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600';
-        checkerModeHint.textContent = 'შემოწმება: ლოკალური ჭკვიანური ანალიზი (გასაღების გარეშე)';
-      }
-    }
-
-    function saveApiKey() {
-      const val = geminiApiKeyInput.value.trim();
-      try {
-        if (val) {
-          localStorage.setItem(API_KEY_STORAGE_KEY, val);
-        } else {
-          localStorage.removeItem(API_KEY_STORAGE_KEY);
-        }
-      } catch (e) {
-        // localStorage მიუწვდომლობის შემთხვევაში იგნორირება
-      }
-      updateApiKeyUI();
-      showStartToast(val ? 'Gemini API გასაღები შეინახა.' : 'გასაღები წაიშალა — ჩართულია უფასო ლოკალური რეჟიმი.');
-    }
-
-    function clearApiKey() {
-      geminiApiKeyInput.value = '';
-      try {
-        localStorage.removeItem(API_KEY_STORAGE_KEY);
-      } catch (e) {
-        // იგნორირება
-      }
-      updateApiKeyUI();
-      showStartToast('გასაღები გასუფთავდა. აქტიურია უფასო ლოკალური შემოწმება.');
-    }
-
     function showStartToast(msg) {
       let toast = document.getElementById('apiToast');
       if (!toast) {
@@ -1000,15 +920,6 @@
       }
       toast.textContent = msg;
     }
-
-    // ინიციალიზაციისას გასაღების ჩატვირთვა
-    (function initKeyField() {
-      const saved = getSavedApiKey();
-      if (saved) {
-        geminiApiKeyInput.value = saved;
-      }
-      updateApiKeyUI();
-    })();
 
     // მთავარ მენიუში დაბრუნება
     function goHome() {
